@@ -1,0 +1,37 @@
+{
+  "name": "@nimbuslab/create-turborepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Create monorepo projects with Turborepo, Next.js 16, and shared packages",
+  "license": "MIT",
+  "author": {
+    "name": "nimbuslab",
+    "email": "contato@nimbuslab.com.br",
+    "url": "https://nimbuslab.com.br"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nimbuslab/create-turborepo.git"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "clean": "turbo clean && rm -rf node_modules",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "bun@1.3.6"
+}
