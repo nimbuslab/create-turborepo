@@ -1,5 +1,4 @@
-/* Shared UI styles - import in your app's globals.css */
-@import "tailwindcss";
+/* Shared UI styles - import AFTER tailwindcss in your app's globals.css */
 
 @theme inline {
   --color-background: var(--background);
