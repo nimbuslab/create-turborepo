@@ -1,397 +1,344 @@
+<div align="center">
+
 # create-turborepo
 
-> Production-ready Turborepo monorepo with Next.js, shared packages, and AI-friendly documentation.
+**Template de monorepo com Turborepo, Next.js 16 e packages compartilhados.**
+Duas apps consumindo a mesma biblioteca de componentes, com configs de TypeScript e ESLint reaproveitadas.
 
-Build scalable multi-app projects with shared components, configurations, and optimized build caching. Perfect for product suites, design systems, and multi-platform applications.
+[![CI](https://img.shields.io/github/actions/workflow/status/nimbuslab/create-turborepo/ci.yml?branch=main&color=FF5500&label=CI)](https://github.com/nimbuslab/create-turborepo/actions/workflows/ci.yml)
+[![license](https://img.shields.io/github/license/nimbuslab/create-turborepo?color=FF5500)](./LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16.3-FF5500)](https://nextjs.org/)
+[![Turborepo](https://img.shields.io/badge/Turborepo-2.10-FF5500)](https://turborepo.com/)
+[![Bun](https://img.shields.io/badge/Bun-1.3-FF5500)](https://bun.sh/)
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/nimbuslab/create-turborepo)
+[Instalação](#instalação) · [Quick start](#quick-start) · [Estrutura](#estrutura-do-projeto) · [Scripts](#scripts-disponíveis) · [Roadmap](#roadmap)
 
-[Leia em Português](./docs/README.pt-BR.md)
+</div>
 
-## Features
+---
 
-🚀 **Turborepo** - High-performance build system with smart caching
-📦 **Multiple Apps** - Web, docs, admin - all in one repo
-🎨 **Shared UI** - Component library used across apps
-⚙️ **Shared Configs** - TypeScript, ESLint, Tailwind
-🤖 **AI-Ready** - Auto-generated docs for AI assistants
-⚡ **Fast** - Parallel execution, remote caching
-🔄 **Type-Safe** - Full TypeScript across workspace
+## Por que este template
 
-## Quick Start
+- **Duas apps compartilhando código de verdade**: `web` e `docs` importam o mesmo `@repo/ui`, então o template já exercita o problema que um monorepo existe para resolver, em vez de deixar a integração como exercício
+- **Tailwind CSS 4 configurado para monorepo**: o PostCSS varre a raiz do workspace e o `@source` alcança `packages/ui`. É a parte que costuma quebrar em silêncio, com o componente renderizando sem estilo
+- **Configs compartilhadas em packages próprios**: TypeScript e ESLint são herdados por todas as apps, sem copiar arquivo entre pastas
+- **TypeScript strict de verdade**: `noUncheckedIndexedAccess`, `verbatimModuleSyntax` e `isolatedModules` ligados na config base
+- **Lockfile versionado**: `bun install --frozen-lockfile` reproduz exatamente as versões validadas
+- **CI desde o primeiro commit**: typecheck, lint e build em pull request e em push na `main`
 
-### Using nimbuslab CLI (Recommended)
+## Instalação
+
+Pelo CLI da nimbuslab:
 
 ```bash
-npx @nimbuslab/cli create my-workspace --turborepo
-cd my-workspace
-bun dev
+bunx @nimbuslab/cli create meu-monorepo --turborepo
+cd meu-monorepo
 ```
 
-This will:
-- Clone the template
-- Set up AI-friendly documentation
-- Configure workspace
-- Initialize Git
-- Install dependencies
-
-### Manual Setup
+Ou copiando o template direto, sem histórico do Git:
 
 ```bash
-# Clone template
-bunx degit nimbuslab/create-turborepo my-workspace
-cd my-workspace
+bunx degit nimbuslab/create-turborepo meu-monorepo
+cd meu-monorepo
+```
 
-# Install dependencies
+Este repositório é um template, não um pacote npm. Não existe `bunx @nimbuslab/create-turborepo`.
+
+## Quick start
+
+```bash
 bun install
-
-# Start all apps
-bun dev
+bun run dev
 ```
 
-Apps will be available at:
-- Web: [http://localhost:3000](http://localhost:3000)
-- Docs: [http://localhost:3001](http://localhost:3001)
+| App  | URL                   | Pacote       |
+| ---- | --------------------- | ------------ |
+| web  | http://localhost:3000 | `@repo/web`  |
+| docs | http://localhost:3001 | `@repo/docs` |
+
+As duas sobem juntas. `apps/web/src/app/page.tsx` já importa `Button` e `Card` de `@repo/ui`, então editar `packages/ui/src/button.tsx` reflete nas duas apps sem passo de build.
 
 ## Stack
 
-| Technology | Version | Purpose |
-|------------|---------|---------|
-| **Turborepo** | Latest | Monorepo build system |
-| **Next.js** | 16 | App Router, Server Components |
-| **React** | 19 | Latest features and performance |
-| **Tailwind CSS** | 4 | Utility-first CSS |
-| **TypeScript** | 5.7 | Full type safety (strict mode) |
-| **Bun** | 1.0+ | Fast runtime, package manager, workspaces |
+| Tecnologia                                    | Versão | Papel                                        |
+| --------------------------------------------- | ------ | -------------------------------------------- |
+| [Turborepo](https://turborepo.com/)           | 2.10   | Orquestração de tasks e cache de build       |
+| [Next.js](https://nextjs.org/)                | 16.3   | App Router, Server Components, Turbopack     |
+| [React](https://react.dev/)                   | 19.2   | Biblioteca de interface                      |
+| [Tailwind CSS](https://tailwindcss.com/)      | 4.3    | Estilização                                  |
+| [TypeScript](https://www.typescriptlang.org/) | 5.9    | Tipagem em modo strict                       |
+| [Bun](https://bun.sh/)                        | 1.3.14 | Runtime, gerenciador de pacotes e workspaces |
 
-## Project Structure
+As versões acima são as congeladas no `bun.lock`. O campo `packageManager` do `package.json` fixa `bun@1.3.14`, a mesma versão usada pela CI.
+
+## Estrutura do projeto
 
 ```
-my-workspace/
+meu-monorepo/
 ├── apps/
-│   ├── web/                     # Main web application
-│   │   ├── src/app/             # Next.js App Router
-│   │   └── package.json
-│   └── docs/                    # Documentation site
-│       ├── src/app/
-│       └── package.json
+│   ├── web/                     # App principal, porta 3000
+│   │   ├── src/app/
+│   │   │   ├── globals.css
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
+│   │   ├── eslint.config.mjs
+│   │   ├── next.config.ts
+│   │   ├── postcss.config.mjs
+│   │   ├── tsconfig.json
+│   │   └── package.json         # @repo/web
+│   └── docs/                    # Site de documentação, porta 3001
+│       └── ...                  # mesma estrutura de apps/web
 ├── packages/
-│   ├── ui/                      # Shared UI components
+│   ├── ui/                      # @repo/ui
 │   │   ├── src/
 │   │   │   ├── button.tsx
 │   │   │   ├── card.tsx
-│   │   │   └── index.ts
-│   │   └── package.json         # "@repo/ui"
-│   ├── config-typescript/       # Shared tsconfig
+│   │   │   └── styles.css
+│   │   ├── eslint.config.mjs
+│   │   └── package.json
+│   ├── config-typescript/       # @repo/typescript-config
 │   │   ├── base.json
 │   │   ├── nextjs.json
+│   │   ├── react-library.json
 │   │   └── package.json
-│   └── config-eslint/           # Shared ESLint config
-│       ├── next.js
-│       ├── library.js
+│   └── config-eslint/           # @repo/eslint-config
+│       ├── base.js
+│       ├── nextjs.js
+│       ├── react.js
+│       ├── ignores.js
 │       └── package.json
-├── turbo.json                   # Turborepo configuration
-├── package.json                 # Root package.json
-└── bun.lock                     # Lockfile
+├── .github/workflows/ci.yml
+├── turbo.json
+├── package.json
+└── bun.lock
 ```
 
-## Available Scripts
+O nome da pasta e o nome do pacote são diferentes de propósito nas configs: a pasta é `config-typescript` e o pacote é `@repo/typescript-config`. Nos `import` e nos `extends` vale sempre o nome do pacote.
 
-```bash
-# Development
-bun dev                          # Start all apps
-bun dev --filter=web             # Start only web app
-bun dev --filter=docs            # Start only docs app
+## Como as peças se conectam
 
-# Build
-bun build                        # Build all apps
-bun build --filter=web           # Build specific app
+Esta é a parte não óbvia do template. Três ajustes fazem `@repo/ui` funcionar dentro das apps, e sem os três o componente renderiza sem estilo ou nem compila.
 
-# Quality
-bun lint                         # Lint all apps
-bun lint --filter=web            # Lint specific app
-bun typecheck                    # Type check all
-bun clean                        # Clean all build artifacts
+**1. As apps transpilam o package.** `apps/web/next.config.ts` e `apps/docs/next.config.ts`:
 
-# Add dependencies
-bun add react --filter=web       # Add to specific app
-bun add -D typescript            # Add to root
+```ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  transpilePackages: ["@repo/ui"],
+};
+
+export default nextConfig;
 ```
 
-## What's Inside
+É isso que permite ao `@repo/ui` exportar `.tsx` cru, sem etapa de build própria.
 
-### Apps
+**2. O PostCSS varre a partir da raiz do workspace.** `apps/web/postcss.config.mjs` aponta o Tailwind para o diretório acima da app, senão ele nunca enxerga `packages/ui`:
 
-| App | Port | Description |
-|-----|------|-------------|
-| **web** | 3000 | Main Next.js application |
-| **docs** | 3001 | Documentation/marketing site |
+```js
+"@tailwindcss/postcss": {
+  base: path.resolve(__dirname, "../../"),
+}
+```
 
-### Packages
+**3. O CSS declara onde procurar as classes.** `apps/web/src/app/globals.css`:
 
-| Package | Exports | Purpose |
-|---------|---------|---------|
-| **@repo/ui** | Button, Card, etc | Shared React components |
-| **@repo/config-typescript** | tsconfig presets | TypeScript configurations |
-| **@repo/config-eslint** | ESLint presets | Lint configurations |
+```css
+@import "tailwindcss";
+@import "@repo/ui/styles.css";
 
-## Using Shared Packages
+@source "../../../../packages/ui/src";
+```
 
-### Import Shared UI
+Ao criar uma app nova, replique os três. É o passo que mais custa tempo quando esquecido, porque nada falha: os componentes aparecem, só que sem estilo.
+
+## Packages compartilhados
+
+| Pacote                    | Diretório                    | Subpaths exportados                              |
+| ------------------------- | ---------------------------- | ------------------------------------------------ |
+| `@repo/ui`                | `packages/ui`                | `./button`, `./card`, `./styles.css`             |
+| `@repo/typescript-config` | `packages/config-typescript` | `base.json`, `nextjs.json`, `react-library.json` |
+| `@repo/eslint-config`     | `packages/config-eslint`     | `./base`, `./nextjs`, `./react`                  |
+
+### Importar componentes
+
+O `@repo/ui` não tem export raiz. Importe sempre pelo subpath, que é o que mantém o tree-shaking honesto:
 
 ```tsx
 // apps/web/src/app/page.tsx
-import { Button, Card } from "@repo/ui"
+import { Button } from "@repo/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui/card";
 
 export default function Home() {
   return (
     <Card>
-      <h1>Welcome!</h1>
-      <Button>Get Started</Button>
+      <CardHeader>
+        <CardTitle>Componentes compartilhados</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Button variant="primary">Começar</Button>
+      </CardContent>
     </Card>
-  )
+  );
 }
 ```
 
-### Extend TypeScript Config
+`import { Button } from "@repo/ui"` não funciona e falha com `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+
+### Estender a config de TypeScript
 
 ```json
 // apps/web/tsconfig.json
 {
-  "extends": "@repo/config-typescript/nextjs.json",
-  "include": ["src"]
+  "extends": "@repo/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
 }
 ```
 
-### Use ESLint Config
+Use `nextjs.json` em apps Next e `react-library.json` em packages de componentes.
+
+### Usar a config de ESLint
+
+O projeto usa flat config. Não existe `.eslintrc.js`:
 
 ```js
-// apps/web/.eslintrc.js
-module.exports = {
-  extends: ["@repo/config-eslint/next"]
-}
+// apps/web/eslint.config.mjs
+import config from "@repo/eslint-config/nextjs";
+
+export default config;
 ```
 
-## Adding a New App
+Use `/nextjs` em apps Next, `/react` em packages de componentes e `/base` em código sem React.
+
+## Scripts disponíveis
 
 ```bash
-cd apps
-bunx create-next-app@latest my-new-app
-
-# Update package.json
-# {
-#   "name": "my-new-app",
-#   "dependencies": {
-#     "@repo/ui": "workspace:*"
-#   }
-# }
-
-# Configure in turbo.json
-# {
-#   "pipeline": {
-#     "dev": {
-#       "dependsOn": ["^build"]
-#     }
-#   }
-# }
+bun run dev        # sobe todas as apps em desenvolvimento
+bun run build      # build de todas as apps
+bun run lint       # ESLint em todo o workspace
+bun run typecheck  # tsc --noEmit em todo o workspace
+bun run format     # formata com Prettier
+bun run clean      # apaga artefatos de build e node_modules
 ```
 
-## Adding a New Package
+Sempre `bun run build`, nunca `bun build`. O `bun build` é o bundler nativo do Bun e falha com `error: Missing entrypoints`, ignorando o script do `package.json`. Isso vale para qualquer nome de script que colida com um comando embutido do Bun.
+
+### Rodar em um pacote específico
+
+O filtro do Turborepo usa o nome do pacote, não o nome da pasta:
 
 ```bash
-mkdir packages/my-package
-cd packages/my-package
-
-# Create package.json
-cat > package.json <<EOF
-{
-  "name": "@repo/my-package",
-  "version": "0.0.0",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
-  "exports": {
-    ".": "./src/index.ts"
-  }
-}
-EOF
-
-# Create index
-mkdir src
-echo "export const hello = () => 'Hello from package!'" > src/index.ts
-
-# Use in apps
-bun add @repo/my-package --filter=web
+bun run dev --filter=@repo/web
+bun run build --filter=@repo/docs
+bun run lint --filter=@repo/ui
 ```
 
-## Turborepo Features
+`--filter=web` não casa com nada, porque o pacote se chama `@repo/web`.
 
-### Build Caching
-
-Turborepo caches build outputs. Second builds are instant!
+### Adicionar dependências
 
 ```bash
-bun build          # First build: ~30s
-# Change nothing
-bun build          # Second build: ~0.5s (cached!)
+# em uma app ou package: rode de dentro da pasta
+cd apps/web && bun add zod
+
+# na raiz do workspace
+bun add -D prettier
 ```
 
-### Parallel Execution
+O `bun add` não aceita `--filter`.
 
-Turborepo runs tasks in parallel when possible:
+## Adicionando uma nova app
+
+1. Crie a pasta em `apps/`
+2. Nomeie o pacote como `@repo/<nome>` no `package.json` e adicione `"@repo/ui": "workspace:*"` nas dependências
+3. Aponte o `tsconfig.json` para `@repo/typescript-config/nextjs.json`
+4. Crie o `eslint.config.mjs` reexportando `@repo/eslint-config/nextjs`
+5. Replique os três ajustes de [Como as peças se conectam](#como-as-peças-se-conectam)
+6. Escolha uma porta livre no script `dev`
+7. Rode `bun install` na raiz para registrar o workspace
+
+O `turbo.json` não precisa de alteração: as tasks `dev`, `build`, `lint` e `typecheck` já valem para qualquer pacote que declare o script correspondente.
+
+## Adicionando um novo package
 
 ```bash
-bun dev            # Starts all apps simultaneously
-bun build          # Builds packages first, then apps
+mkdir -p packages/meu-package/src
 ```
-
-### Task Dependencies
-
-Defined in `turbo.json`:
 
 ```json
+// packages/meu-package/package.json
 {
-  "pipeline": {
-    "build": {
-      "dependsOn": ["^build"],  // Build deps first
-      "outputs": [".next/**"]
-    }
+  "name": "@repo/meu-package",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./cliente": "./src/cliente.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   }
 }
 ```
 
-## AI-Friendly Documentation
+Depois adicione `"@repo/meu-package": "workspace:*"` na app que vai consumir e rode `bun install` na raiz. Se o package exportar `.tsx`, inclua o nome dele em `transpilePackages` no `next.config.ts` da app.
 
-When created via `@nimbuslab/cli`, includes:
+## Cache do Turborepo
 
-- **AGENTS.md** - Context for AI assistants
-- **llms.txt** - LLM indexing standard
-- **ARCHITECTURE.md** - Monorepo design decisions
-- **EXAMPLES.md** - Code examples
-- **.cursorrules** - Cursor AI config
-- **.github/copilot-instructions.md** - Copilot context
+O Turborepo grava a saída das tasks em `.turbo` e reaproveita quando nada mudou. Uma execução servida do cache aparece assim:
 
-## Deployment
-
-### Vercel (Recommended)
-
-Deploy each app separately:
-
-1. Import repo in Vercel
-2. Set **Root Directory** to `apps/web` (or `apps/docs`)
-3. Vercel auto-detects Turborepo
-4. Deploy!
-
-Environment variables are scoped per app.
-
-### Docker
-
-Build specific app:
-
-```dockerfile
-FROM oven/bun:1 AS builder
-WORKDIR /app
-COPY . .
-RUN bun install --frozen-lockfile
-RUN bun run build --filter=web
-
-FROM oven/bun:1-slim
-WORKDIR /app
-COPY --from=builder /app/apps/web/.next/standalone ./
-COPY --from=builder /app/apps/web/.next/static ./apps/web/.next/static
-COPY --from=builder /app/apps/web/public ./apps/web/public
-EXPOSE 3000
-CMD ["bun", "apps/web/server.js"]
+```
+@repo/web:build: cache hit, replaying logs
 ```
 
-### Nx Cloud / Turborepo Remote Cache
+Os arquivos considerados na chave de cache e as saídas gravadas estão em `turbo.json`, na chave `tasks`. Turborepo 2 usa `tasks`; `pipeline` é a chave do Turborepo 1 e quebra neste projeto.
 
-Enable remote caching for teams:
+Para compartilhar cache entre máquinas e com a CI:
 
 ```bash
 bunx turbo login
 bunx turbo link
 ```
 
-Now builds are cached across machines!
+## Deploy
 
-## Common Workflows
+Cada app é deployada de forma independente. Na Vercel:
 
-### Add dependency to all apps
+1. Importe o repositório
+2. Defina **Root Directory** como `apps/web` (ou `apps/docs`)
+3. A Vercel detecta o Turborepo e o Bun sozinha
 
-```bash
-bun add react-query --filter='./apps/*'
-```
+As variáveis de ambiente ficam no escopo de cada app.
 
-### Run command in specific app
+## Roadmap
 
-```bash
-bun --filter=web dev
-bun --filter=docs build
-```
+- [x] Duas apps compartilhando o mesmo pacote de UI
+- [x] Configs de TypeScript e ESLint compartilhadas
+- [x] Lockfile versionado e `bun install --frozen-lockfile` reprodutível
+- [x] CI de typecheck, lint e build
+- [ ] `output: "standalone"` e Dockerfile validado em build real
+- [ ] Verificação de formatação na CI
+- [ ] Exemplo de package sem React, para código compartilhado de domínio
 
-### Update all dependencies
+## Contribuindo
 
-```bash
-bun update
-```
+Este template é mantido pela equipe da nimbuslab. Correções de bug com reprodução clara são sempre bem-vindas; mudanças de estrutura entram por convite.
 
-### Clean everything
+Veja [CONTRIBUTING.md](./CONTRIBUTING.md) para o fluxo completo e [SECURITY.md](./SECURITY.md) para reportar vulnerabilidade.
 
-```bash
-bun clean
-rm -rf node_modules apps/*/node_modules packages/*/node_modules
-bun install
-```
+Bugs e sugestões: [issues](https://github.com/nimbuslab/create-turborepo/issues).
 
-## Examples
+## Licença
 
-Monorepos built with this template:
+[MIT](./LICENSE) © [nimbuslab](https://nimbuslab.com.br)
 
-- Coming soon!
+<div align="center">
 
-Want to add yours? [Open a PR](https://github.com/nimbuslab/create-turborepo/pulls)
+Construído em Brasília, DF, Brasil
 
-## FAQ
-
-**Q: Why Turborepo over Nx or Lerna?**
-A: Turborepo is faster, simpler, and has better caching. Perfect for Next.js projects.
-
-**Q: Can I use npm/pnpm instead of Bun?**
-A: Yes! Change workspaces config in package.json. Bun is recommended for speed.
-
-**Q: How do I add more apps?**
-A: Create new folder in `apps/`, add package.json, configure in turbo.json.
-
-**Q: Can I share code between packages?**
-A: Yes! Packages can depend on other packages using `workspace:*` protocol.
-
-**Q: Is this production-ready?**
-A: Absolutely! Used by nimbuslab for client projects and internal tools.
-
-## Contributing
-
-Contributions welcome!
-
-1. Fork the repo
-2. Create a feature branch
-3. Make your changes
-4. Submit a PR
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
-
-## Support
-
-- 📖 [Documentation](https://github.com/nimbuslab/create-turborepo)
-- 🐛 [Issues](https://github.com/nimbuslab/create-turborepo/issues)
-- 💬 [Discussions](https://github.com/nimbuslab/create-turborepo/discussions)
-- 🚀 [Turborepo Docs](https://turbo.build/repo/docs)
-
-## License
-
-MIT License - see [LICENSE](./LICENSE) for details.
-
----
-
-**Created by nimbuslab** - Building digital products with design and technology.
-
-Made with care in Brazil 🇧🇷
+</div>
