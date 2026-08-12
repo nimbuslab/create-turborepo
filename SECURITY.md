@@ -15,10 +15,10 @@ Ambas são tratadas como problemas de segurança deste repositório.
 
 Só a branch `main` recebe correções. Não há releases versionadas nem backports: o template é consumido pelo estado atual da `main`.
 
-| Versão | Suporte |
-| --- | --- |
-| `main` | Sim |
-| Qualquer commit anterior | Não |
+| Versão                   | Suporte |
+| ------------------------ | ------- |
+| `main`                   | Sim     |
+| Qualquer commit anterior | Não     |
 
 ## Como reportar
 
