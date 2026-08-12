@@ -1,10 +1,12 @@
 import js from "@eslint/js";
+import { ignores } from "./ignores.js";
 import tseslint from "typescript-eslint";
 import nextPlugin from "@next/eslint-plugin-next";
 import reactPlugin from "eslint-plugin-react";
 import hooksPlugin from "eslint-plugin-react-hooks";
 
 export default tseslint.config(
+  { ignores },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
