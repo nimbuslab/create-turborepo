@@ -1,5 +1,11 @@
 import { Button } from "@repo/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@repo/ui/card";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@repo/ui/card";
 
 export default function Home() {
   return (
